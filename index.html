@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TDB 行政流程系統</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"PingFang TC","Microsoft JhengHei",sans-serif;font-size:14px;color:#1a1a1a;background:#f5f6f4;min-height:100vh}
+.hd{background:#fff;border-bottom:1px solid #e8ebe7;display:flex;align-items:center;justify-content:space-between;padding:0 20px;height:52px;position:sticky;top:0;z-index:10}
+.hd-l{font-size:13px;font-weight:600;color:#2d6b5e;letter-spacing:.03em}
+.hd-r{background:none;border:none;font-size:12px;color:#888;cursor:pointer;font-family:inherit;padding:6px 10px;border-radius:6px}
+.hd-r:hover{background:#f5f6f4;color:#444}
+.wrap{max-width:580px;margin:0 auto;padding:24px 16px 60px}
+.card{background:#fff;border:1px solid #e8ebe7;border-radius:12px;padding:16px 20px;margin-bottom:10px}
+.cbtn{cursor:pointer;border:1px solid #e8ebe7;border-radius:12px;padding:14px 18px;margin-bottom:10px;background:#fff;width:100%;text-align:left;font-family:inherit;display:flex;align-items:center;justify-content:space-between;color:#1a1a1a;transition:all .15s}
+.cbtn:hover{border-color:#5ba899;box-shadow:0 2px 8px rgba(91,168,153,.1)}
+.back{background:none;border:none;font-size:13px;color:#888;cursor:pointer;display:flex;align-items:center;gap:4px;margin-bottom:20px;padding:0;font-family:inherit}
+.back:hover{color:#444}
+.pt{font-size:20px;font-weight:600;margin-bottom:4px;color:#1a2b28}
+.ps{font-size:13px;color:#8fa8a3;margin-bottom:22px}
+.fg{margin-bottom:13px}
+.fg label{display:block;font-size:12px;font-weight:500;color:#4a6b65;margin-bottom:5px}
+.fg input,.fg select,.fg textarea{width:100%;padding:9px 12px;border:1px solid #dce8e5;border-radius:8px;font-family:inherit;font-size:14px;color:#1a1a1a;outline:none;transition:border-color .15s;background:#fff}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:#5ba899;box-shadow:0 0 0 3px rgba(91,168,153,.12)}
+.fg textarea{min-height:68px;resize:vertical}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.req{color:#c0392b}
+.ck{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border:1px solid #dce8e5;border-radius:8px;cursor:pointer;font-size:13px;color:#4a6b65;line-height:1.5}
+.ck input[type=checkbox]{width:auto;margin:0;margin-top:2px;flex-shrink:0;accent-color:#2d6b5e}
+.btns{display:flex;gap:10px;margin-top:20px}
+.btns button{flex:1;padding:11px;border-radius:8px;font-family:inherit;font-size:14px;font-weight:500;cursor:pointer;border:1px solid #dce8e5;background:#fff;color:#1a1a1a;transition:all .15s}
+.btns button:last-child{background:#2d6b5e;border-color:#2d6b5e;color:#fff}
+.btns button:last-child:hover{background:#1e5248}
+.btns button:first-child:hover{background:#f5f6f4}
+.btn-full{width:100%;padding:11px;border-radius:8px;font-family:inherit;font-size:14px;font-weight:500;cursor:pointer;background:#2d6b5e;border:none;color:#fff;transition:background .15s}
+.btn-full:hover{background:#1e5248}
+.btn-outline{width:100%;padding:11px;border-radius:8px;font-family:inherit;font-size:14px;font-weight:500;cursor:pointer;background:#fff;border:1px solid #dce8e5;color:#1a1a1a;transition:all .15s;text-decoration:none;display:block;text-align:center}
+.btn-outline:hover{border-color:#5ba899}
+.badge{display:inline-flex;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:500}
+.bp{background:#fff4e0;color:#b7621a}
+.ba{background:#e3f5ec;color:#1b7a45}
+.br{background:#fdecea;color:#c0392b}
+.ttag{display:inline-flex;padding:2px 8px;border-radius:5px;font-size:11px;font-weight:600;background:#e8f2f0;color:#2d6b5e;font-family:monospace}
+.divl{height:1px;background:#e8ebe7;margin:14px 0}
+.empty{text-align:center;padding:40px 0;color:#8fa8a3;font-size:13px}
+.ai{background:#e8f4f8;border:1px solid #b3d8e8;border-radius:8px;padding:10px 14px;font-size:13px;color:#1a6a8a;margin-bottom:14px}
+.aw{background:#fff8ee;border:1px solid #ffd68a;border-radius:8px;padding:10px 14px;font-size:13px;color:#8a5c00;margin-bottom:14px}
+.ae{background:#fdecea;border:1px solid #f5b8b4;border-radius:8px;padding:10px 14px;font-size:13px;color:#c0392b;margin-bottom:12px}
+.mno{font-family:monospace;font-size:11px;color:#8fa8a3}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+.so{border:1px solid #dce8e5;border-radius:12px;padding:18px 16px;cursor:pointer;text-align:center;transition:all .15s}
+.so:hover{border-color:#5ba899}
+.so.sel{border:2px solid #2d6b5e;background:#e8f2f0}
+.so .sn{font-weight:600;font-size:15px;color:#1a2b28}
+.so .sr{font-size:12px;color:#8fa8a3;margin-top:3px}
+.eb{background:#f5f6f4;border-radius:8px;padding:14px;font-size:13px;border:1px solid #e8ebe7}
+.eb-head{font-size:12px;color:#4a6b65;margin-bottom:2px}
+.eb-body{white-space:pre-line;margin-top:10px;padding-top:10px;border-top:1px solid #e8ebe7;line-height:1.8;color:#4a6b65;font-size:12px}
+.rowsb{display:flex;align-items:center;justify-content:space-between}
+.krow{display:grid;grid-template-columns:90px 1fr;gap:8px;font-size:13px;padding:6px 0;border-bottom:1px solid #f0f3f0}
+.krow:last-child{border-bottom:none}
+.kl{color:#4a6b65}
+.kv2{font-weight:500;word-break:break-word;line-height:1.5}
+.slbl{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:#8fa8a3;margin-bottom:10px}
+.success-icon{font-size:40px;margin-bottom:14px;color:#1b7a45}
+</style>
+</head>
+<body>
+
+<div class="hd">
+  <span class="hd-l">TDB 行政流程系統</span>
+  <button class="hd-r" onclick="openSettings()">⚙ 設定</button>
+</div>
+<div class="wrap"><div id="app"><div class="empty">載入中...</div></div></div>
+
+<script>
+// ── API 設定 ──────────────────────────────────────────────
+const API_URL = 'https://script.google.com/macros/s/AKfycbyYK4O_wG4k7HdMArYijIhqMc1oQTLotvCosFwYY2pnlDU2X9DEqNB7XhFszkYhUn-N/exec'; 
+const api = {
+  async get(key) {
+    if (!API_URL) { try{const v=localStorage.getItem(key);return v?JSON.parse(v):null}catch{return null} }
+    try {
+      const r = await fetch(API_URL,{method:'POST',body:JSON.stringify({action:'get',key}),redirect:'follow'});
+      const d = await r.json(); return d.value;
+    } catch(e){console.error('API get',e);return null;}
+  },
+  async set(key,value) {
+    if (!API_URL) { try{localStorage.setItem(key,JSON.stringify(value))}catch(e){} return; }
+    try {
+      await fetch(API_URL,{method:'POST',body:JSON.stringify({action:'set',key,value}),redirect:'follow'});
+    } catch(e){console.error('API set',e);}
+  }
+};
+
+// ── 常數 ────────────────────────────────────────────────────
+const TYPES={SEAL:'用印申請',BIZ:'公司營業資料申請',HR:'人員增補申請'};
+const STLBL={pending:'待審核',approved:'已核准',rejected:'已退件'};
+const STCLS={pending:'bp',approved:'ba',rejected:'br'};
+
+const FLD={
+  SEAL:[
+    {id:'applicant',lbl:'申請人',type:'text',req:1,ph:'請輸入姓名'},
+    {id:'docName',lbl:'文件名稱',type:'text',req:1,ph:'例：合作協議書'},
+    {id:'sealType',lbl:'用印類型',type:'select',req:1,opts:['公司章','負責人章','大小章（公司＋負責人）']},
+    {id:'copies',lbl:'份數',type:'number',req:1,def:1},
+    {id:'purpose',lbl:'用途說明',type:'textarea',req:1},
+    {id:'dueDate',lbl:'需求日期',type:'date'},
+    {id:'ceoAway',lbl:'執行長目前出差，改由 COO 用印簽核',type:'checkbox'},
+    {id:'note',lbl:'備註',type:'text',ph:'選填'}
+  ],
+  BIZ:[
+    {id:'applicant',lbl:'申請人',type:'text',req:1,ph:'請輸入姓名'},
+    {id:'docType',lbl:'文件類型',type:'select',req:1,opts:['公司設立／變更登記表','稅籍登記','營業稅申報書（401報表）','年度結算申報書','銀行存摺影本','其他']},
+    {id:'copies',lbl:'份數',type:'number',req:1,def:1},
+    {id:'delivery',lbl:'收件方式',type:'select',opts:['自取','郵寄'],def:'自取'},
+    {id:'purpose',lbl:'用途說明',type:'textarea',req:1},
+    {id:'dueDate',lbl:'需求日期',type:'date'},
+    {id:'ceoAway',lbl:'執行長目前出差，改由 COO 簽核',type:'checkbox'},
+    {id:'note',lbl:'備註',type:'text',ph:'文件類型為「其他」請說明'}
+  ],
+  HR:[
+    {id:'applicant',lbl:'申請人',type:'text',req:1,ph:'請輸入姓名'},
+    {id:'dept',lbl:'申請部門',type:'text',req:1},
+    {id:'position',lbl:'職位名稱',type:'text',req:1,ph:'例：品牌行銷專員'},
+    {id:'headcount',lbl:'招募人數',type:'number',req:1,def:1},
+    {id:'startDate',lbl:'期望到職日',type:'date'},
+    {id:'salary',lbl:'月薪預算（TWD）',type:'text',ph:'例：40,000–50,000'},
+    {id:'jobDesc',lbl:'職務說明',type:'textarea',req:1},
+    {id:'requirements',lbl:'學經歷要求',type:'textarea',ph:'選填'},
+    {id:'ceoAway',lbl:'執行長目前出差，改由 COO 簽核',type:'checkbox'},
+    {id:'note',lbl:'備註',type:'text',ph:'選填'}
+  ]
+};
+
+// ── 狀態（含記憶體快取）────────────────────────────────────
+let S={
+  view:'home',prev:'home',
+  nType:null,nData:{},
+  rSigner:null,rId:null,
+  mName:'',mId:'',
+  doneId:'',
+  _subs:[],_cnt:{SEAL:0,BIZ:0,HR:0},_cfg:{cooName:'Kim',ceoName:'李琳媛',adminEmail:'',hrEmail:''}
+};
+
+function getCfg(){return S._cfg}
+function getSubs(){return S._subs}
+function getCnt(){return S._cnt}
+
+async function init(){
+  document.getElementById('app').innerHTML='<div class="empty">載入中...</div>';
+  const[subs,cnt,cfg]=await Promise.all([api.get('tdb_subs'),api.get('tdb_cnt'),api.get('tdb_cfg')]);
+  S._subs=subs||[];S._cnt=cnt||{SEAL:0,BIZ:0,HR:0};S._cfg=cfg||{cooName:'Kim',ceoName:'李琳媛',adminEmail:'',hrEmail:''};
+  S.view='home';render();
+}
+
+// ── 工具函式 ─────────────────────────────────────────────────
+function sigFor(t,ap,ca){
+  const c=getCfg();
+  if(ap===c.cooName)return c.ceoName;
+  if(t==='SEAL')return ca?c.cooName:c.ceoName;
+  return c.cooName;
+}
+function recip(t){const c=getCfg();return t==='HR'?(c.hrEmail||'[人資信箱未設定]'):(c.adminEmail||'[行政信箱未設定]')}
+function fdt(iso){return new Date(iso).toLocaleString('zh-TW',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})}
+function fds(iso){const d=new Date(iso);return(d.getMonth()+1)+'/'+(d.getDate())}
+function nid(t){const cnt=getCnt();return'TDB-'+t+'-'+new Date().getFullYear()+'-'+String(cnt[t]+1).padStart(3,'0')}
+
+// ── 路由 ─────────────────────────────────────────────────────
+function go(v,ex){S.prev=S.view;S.view=v;if(ex)Object.assign(S,ex);render()}
+function render(){
+  const m={home,newType,newFill,newConfirm,done,reviewSelect,reviewList,reviewDetail,reviewReject,mineSearch,mineList,mineDetail};
+  document.getElementById('app').innerHTML=(m[S.view]||home)();
+}
+
+// ── 首頁 ─────────────────────────────────────────────────────
+function home(){
+  const np=getSubs().filter(s=>s.status==='pending').length;
+  return`<div class="pt">行政申請管理</div>
+<div class="ps">氣候美研 · T-Dimensional Beauty</div>
+${np>0?`<div class="aw">目前有 <strong>${np}</strong> 件申請待審核</div>`:''}
+<button class="cbtn" onclick="go('newType',{nType:null,nData:{}})">
+  <div><div style="font-weight:600;margin-bottom:2px">新增申請</div><div style="font-size:12px;color:#8fa8a3">用印、營業資料、人員增補</div></div><span style="color:#ccc">›</span>
+</button>
+<button class="cbtn" onclick="go('reviewSelect',{rSigner:null,rId:null})">
+  <div><div style="font-weight:600;margin-bottom:2px">待審核 / 簽核</div><div style="font-size:12px;color:#8fa8a3">Kim 或執行長登入簽核${np>0?' · '+np+' 件':''}</div></div><span style="color:#ccc">›</span>
+</button>
+<button class="cbtn" onclick="go('mineSearch',{mName:'',mId:''})">
+  <div><div style="font-weight:600;margin-bottom:2px">查詢我的申請</div><div style="font-size:12px;color:#8fa8a3">依姓名查看狀態與歷史紀錄</div></div><span style="color:#ccc">›</span>
+</button>`
+}
+
+// ── 新增申請 ─────────────────────────────────────────────────
+function newType(){
+  return`<button class="back" onclick="go('home')">‹ 返回</button>
+<div class="pt">新增申請</div><div class="ps">請選擇申請類型</div>
+${Object.entries(TYPES).map(([k,v])=>`<button class="cbtn" onclick="go('newFill',{nType:'${k}',nData:{}})"><span style="font-weight:600">${v}</span><span style="color:#ccc">›</span></button>`).join('')}`
+}
+
+function rfld(f){
+  const v=S.nData[f.id]!==undefined?S.nData[f.id]:(f.def!==undefined?f.def:'');
+  if(f.type==='checkbox')return`<div class="fg"><label class="ck"><input type="checkbox" id="f_${f.id}" ${v?'checked':''}> ${f.lbl}</label></div>`;
+  if(f.type==='select'){
+    const o=(f.opts||[]).map(x=>`<option value="${x}" ${v===x||(v===''&&f.def===x)?'selected':''}>${x}</option>`).join('');
+    return`<div class="fg"><label>${f.lbl}${f.req?'<span class="req"> *</span>':''}</label><select id="f_${f.id}"><option value="">請選擇</option>${o}</select></div>`
+  }
+  if(f.type==='textarea')return`<div class="fg"><label>${f.lbl}${f.req?'<span class="req"> *</span>':''}</label><textarea id="f_${f.id}" placeholder="${f.ph||''}">${v}</textarea></div>`;
+  return`<div class="fg"><label>${f.lbl}${f.req?'<span class="req"> *</span>':''}</label><input type="${f.type}" id="f_${f.id}" placeholder="${f.ph||''}" value="${v}"></div>`
+}
+
+function newFill(){
+  return`<button class="back" onclick="go('newType')">‹ 返回</button>
+<div class="pt">${TYPES[S.nType]}</div><div class="ps">請填寫申請資訊</div>
+${FLD[S.nType].map(f=>rfld(f)).join('')}
+<div class="btns"><button onclick="go('newType')">返回</button><button onclick="collectForm()">下一步 ›</button></div>`
+}
+
+function collectForm(){
+  const data={};let ok=true;
+  FLD[S.nType].forEach(f=>{
+    const el=document.getElementById('f_'+f.id);if(!el)return;
+    data[f.id]=f.type==='checkbox'?el.checked:f.type==='number'?(parseInt(el.value)||1):el.value.trim();
+    if(f.req&&!data[f.id]&&f.type!=='checkbox'){ok=false;el.style.borderColor='#e74c3c'}
+  });
+  if(!ok){alert('請填寫所有必填欄位（標記 * 的項目）');return}
+  S.nData=data;go('newConfirm')
+}
+
+function newConfirm(){
+  const sg=sigFor(S.nType,S.nData.applicant,S.nData.ceoAway);
+  const rows=FLD[S.nType].filter(f=>f.type!=='checkbox'&&S.nData[f.id]).map(f=>`<div class="krow"><span class="kl">${f.lbl}</span><span class="kv2">${typeof S.nData[f.id]==='number'?S.nData[f.id]:S.nData[f.id]}</span></div>`).join('');
+  return`<button class="back" onclick="go('newFill')">‹ 返回修改</button>
+<div class="pt">確認申請內容</div><div class="ps">確認後送出，不可修改</div>
+<div class="card">
+  <div class="rowsb" style="margin-bottom:12px"><div style="display:flex;align-items:center;gap:8px"><span class="ttag">${S.nType}</span><span style="font-weight:600">${TYPES[S.nType]}</span></div></div>
+  ${rows}
+  ${S.nData.ceoAway?'<div style="margin-top:8px;font-size:12px;color:#8a5c00">執行長出差，改由 COO 簽核</div>':''}
+</div>
+<div class="ai">簽核人：<strong>${sg}</strong></div>
+<div class="btns"><button onclick="go('newFill')">返回修改</button><button onclick="submitForm()">送出申請</button></div>`
+}
+
+async function submitForm(){
+  const id=nid(S.nType);
+  S._cnt[S.nType]++;
+  const sub={id,type:S.nType,status:'pending',applicant:S.nData.applicant,signer:sigFor(S.nType,S.nData.applicant,S.nData.ceoAway),submittedAt:new Date().toISOString(),data:{...S.nData}};
+  S._subs.push(sub);
+  await Promise.all([api.set('tdb_subs',S._subs),api.set('tdb_cnt',S._cnt)]);
+  go('done',{doneId:id})
+}
+
+function done(){
+  const hints={SEAL:'請將此單號填寫於合約指定欄位後，再將合約送交行政用印。',BIZ:'請將此單號填寫於申請用途說明文件或相關往來紀錄，以便日後查核。',HR:'請將此單號填寫於職缺需求單或相關招募文件，作為此次增補的追蹤依據。'};
+  const type=S.doneId?S.doneId.split('-')[1]:'';
+  const hint=hints[type]||'';
+  const typeLabel=TYPES[type]||'申請';
+  return`<div style="padding:40px 16px">
+<div style="text-align:center;margin-bottom:28px">
+  <div class="success-icon">✓</div>
+  <div class="pt" style="margin-bottom:4px">申請已送出</div>
+  <div style="font-size:13px;color:#8fa8a3">請等候簽核人審核</div>
+</div>
+<div style="background:#fff8ee;border:1px solid #ffd68a;border-radius:10px;padding:16px 20px;margin:0 0 24px">
+  <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:#8a5c00;margin-bottom:8px">${typeLabel}單號</div>
+  <div style="font-size:28px;font-weight:700;font-family:monospace;color:#1a2b28;letter-spacing:.04em;margin-bottom:10px">${S.doneId}</div>
+  <div style="font-size:13px;color:#8a5c00;line-height:1.6">${hint}</div>
+</div>
+<button class="btn-full" onclick="go('home')">返回首頁</button></div>`
+}
+
+// ── 審核 ─────────────────────────────────────────────────────
+function reviewSelect(){
+  const c=getCfg();
+  return`<button class="back" onclick="go('home')">‹ 返回</button>
+<div class="pt">簽核管理</div><div class="ps">請選擇您的身份</div>
+<div class="sg">
+  <div class="so ${S.rSigner===c.cooName?'sel':''}" onclick="S.rSigner='${c.cooName}';go('reviewList',{rId:null})"><div class="sn">${c.cooName}</div><div class="sr">營運長 COO</div></div>
+  <div class="so ${S.rSigner===c.ceoName?'sel':''}" onclick="S.rSigner='${c.ceoName}';go('reviewList',{rId:null})"><div class="sn">${c.ceoName}</div><div class="sr">執行長 CEO</div></div>
+</div>`
+}
+
+function scard(sub,dv){
+  const tid=dv==='reviewDetail'?'rId':'mId';
+  return`<button class="cbtn card" style="display:block;margin-bottom:8px" onclick="go('${dv}',{${tid}:'${sub.id}'})">
+    <div class="rowsb" style="margin-bottom:6px"><div style="display:flex;gap:6px;align-items:center"><span class="ttag">${sub.type}</span><span style="font-weight:600">${TYPES[sub.type]}</span></div><span class="badge ${STCLS[sub.status]||''}">${STLBL[sub.status]||sub.status}</span></div>
+    <div style="display:flex;gap:10px;font-size:12px;color:#8fa8a3"><span class="mno">${sub.id}</span><span>${sub.applicant}</span><span>${fds(sub.submittedAt)}</span></div>
+    ${sub.status==='rejected'&&sub.rejectReason?`<div style="margin-top:4px;font-size:12px;color:#c0392b">退件：${sub.rejectReason.substring(0,36)}${sub.rejectReason.length>36?'…':''}</div>`:''}
+  </button>`
+}
+
+function reviewList(){
+  const subs=getSubs();
+  const pend=subs.filter(s=>s.status==='pending'&&s.signer===S.rSigner);
+  const done=subs.filter(s=>s.status!=='pending'&&(s.signedBy===S.rSigner||s.signer===S.rSigner)).slice(-10).reverse();
+  return`<button class="back" onclick="go('reviewSelect')">‹ 切換身份</button>
+<div class="pt">${S.rSigner} 的待簽核</div><div class="ps">${pend.length} 件待處理</div>
+${pend.length===0?'<div class="empty">目前沒有待審核的申請</div>':pend.map(s=>scard(s,'reviewDetail')).join('')}
+${done.length>0?`<div class="divl"></div><div class="slbl">最近已處理</div>${done.map(s=>scard(s,'reviewDetail')).join('')}`:''}`
+}
+
+function drows(sub){
+  return FLD[sub.type].filter(f=>f.type!=='checkbox'&&sub.data[f.id]).map(f=>`<div class="krow"><span class="kl">${f.lbl}</span><span class="kv2">${typeof sub.data[f.id]==='number'?sub.data[f.id]:sub.data[f.id]}</span></div>`).join('')
+}
+
+function reviewDetail(){
+  const sub=getSubs().find(s=>s.id===S.rId);
+  if(!sub)return`<button class="back" onclick="go('reviewList')">‹ 返回</button><div class="empty">找不到申請單</div>`;
+  const canSign=sub.status==='pending'&&S.rSigner===sub.signer;
+  const em=sub.status==='approved'?genEmail(sub):null;
+  return`<button class="back" onclick="go('reviewList',{rId:null})">‹ 返回</button>
+<div class="card">
+  <div class="rowsb" style="margin-bottom:10px"><div style="display:flex;align-items:center;gap:8px"><span class="ttag">${sub.type}</span><span style="font-weight:600">${TYPES[sub.type]}</span></div><span class="badge ${STCLS[sub.status]||''}">${STLBL[sub.status]||sub.status}</span></div>
+  <div class="mno" style="margin-bottom:10px">${sub.id}</div>
+  ${drows(sub)}
+  ${sub.data.ceoAway?'<div style="margin-top:8px;font-size:12px;color:#8a5c00">執行長出差，改由 COO 簽核</div>':''}
+  <div class="divl" style="margin:10px 0 8px"></div>
+  <div style="font-size:12px;color:#8fa8a3">申請人：${sub.applicant} · 簽核人：${sub.signer} · ${fdt(sub.submittedAt)}</div>
+  ${sub.signedAt?`<div style="font-size:12px;color:#8fa8a3;margin-top:2px">簽核：${sub.signedBy} · ${fdt(sub.signedAt)}</div>`:''}
+</div>
+${sub.status==='rejected'?`<div class="ae">退件原因：${sub.rejectReason}</div>`:''}
+${canSign?`<div class="divl"></div><div class="btns"><button onclick="go('reviewReject')">退件</button><button onclick="approveIt()">核准</button></div>`:''}
+${em?`<div class="divl"></div><div class="slbl">通知執行人員</div>
+<div class="eb">
+  <div class="eb-head">收件：${em.to}</div>
+  <div class="eb-head">主旨：${em.subject}</div>
+  <div class="eb-body">${em.body.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</div>
+</div>
+<a href="${mailto(em)}" class="btn-outline" style="margin-top:10px">開啟 Email 草稿</a>
+`:''}`
+}
+
+async function approveIt(){
+  const idx=S._subs.findIndex(s=>s.id===S.rId);if(idx<0)return;
+  S._subs[idx]={...S._subs[idx],status:'approved',signedBy:S.rSigner,signedAt:new Date().toISOString()};
+  await api.set('tdb_subs',S._subs);render()
+}
+
+function reviewReject(){
+  return`<button class="back" onclick="go('reviewDetail')">‹ 返回</button>
+<div class="pt">填寫退件原因</div><div class="ps">${S.rId}</div>
+<div class="fg"><label>退件原因 <span class="req">*</span></label><textarea id="rr" placeholder="請說明退件原因，申請人查詢時可見" style="min-height:90px"></textarea></div>
+<div class="btns"><button onclick="go('reviewDetail')">取消</button><button onclick="rejectIt()">確認退件</button></div>`
+}
+
+async function rejectIt(){
+  const r=document.getElementById('rr').value.trim();if(!r){alert('請填寫退件原因');return}
+  const idx=S._subs.findIndex(s=>s.id===S.rId);if(idx<0)return;
+  S._subs[idx]={...S._subs[idx],status:'rejected',signedBy:S.rSigner,signedAt:new Date().toISOString(),rejectReason:r};
+  await api.set('tdb_subs',S._subs);go('reviewList',{rId:null})
+}
+
+// ── 查詢 ─────────────────────────────────────────────────────
+function mineSearch(){
+  return`<button class="back" onclick="go('home')">‹ 返回</button>
+<div class="pt">查詢我的申請</div><div class="ps">輸入申請人姓名查詢</div>
+<div class="fg"><label>申請人姓名</label><input type="text" id="mn" placeholder="請輸入姓名" value="${S.mName}"></div>
+<button class="btn-full" onclick="doMine()">查詢</button>`
+}
+
+function doMine(){
+  const n=document.getElementById('mn').value.trim();
+  if(!n){alert('請輸入姓名');return}
+  S.mName=n;go('mineList',{mId:''})
+}
+
+function mineList(){
+  const mine=getSubs().filter(s=>s.applicant===S.mName).reverse();
+  return`<button class="back" onclick="go('mineSearch')">‹ 重新查詢</button>
+<div class="pt">${S.mName} 的申請記錄</div><div class="ps">${mine.length} 筆</div>
+${mine.length===0?'<div class="empty">找不到相關申請記錄</div>':mine.map(s=>scard(s,'mineDetail')).join('')}`
+}
+
+function mineDetail(){
+  const sub=getSubs().find(s=>s.id===S.mId);
+  if(!sub)return`<button class="back" onclick="go('mineList')">‹ 返回</button><div class="empty">找不到申請單</div>`;
+  return`<button class="back" onclick="go('mineList',{mId:''})">‹ 返回</button>
+<div class="card">
+  <div class="rowsb" style="margin-bottom:10px"><div style="display:flex;align-items:center;gap:8px"><span class="ttag">${sub.type}</span><span style="font-weight:600">${TYPES[sub.type]}</span></div><span class="badge ${STCLS[sub.status]||''}">${STLBL[sub.status]||sub.status}</span></div>
+  <div class="mno" style="margin-bottom:10px">${sub.id}</div>
+  ${drows(sub)}
+  <div class="divl" style="margin:10px 0 8px"></div>
+  <div style="font-size:12px;color:#8fa8a3">申請人：${sub.applicant} · 簽核人：${sub.signer} · ${fdt(sub.submittedAt)}</div>
+  ${sub.signedAt?`<div style="font-size:12px;color:#8fa8a3;margin-top:2px">簽核：${sub.signedBy} · ${fdt(sub.signedAt)}</div>`:''}
+</div>
+${sub.status==='rejected'?`<div class="ae">退件原因：${sub.rejectReason}</div>`:''}`
+}
+
+// ── 設定 ─────────────────────────────────────────────────────
+function openSettings(){
+  const c=getCfg();S.prev=S.view;S.view='settings';
+  document.getElementById('app').innerHTML=`
+<button class="back" onclick="go(S.prev||'home')">‹ 返回</button>
+<div class="pt">系統設定</div><div class="ps">信箱設定在所有使用者之間共用</div>
+<div class="card">
+  <div class="slbl">簽核人員姓名</div>
+  <div class="r2">
+    <div class="fg"><label>營運長 COO</label><input type="text" id="s_coo" value="${c.cooName}"></div>
+    <div class="fg"><label>執行長 CEO</label><input type="text" id="s_ceo" value="${c.ceoName}"></div>
+  </div>
+  <div class="divl"></div>
+  <div class="slbl">執行通知信箱</div>
+  <div class="fg"><label>行政窗口（用印、營業資料申請）</label><input type="email" id="s_admin" placeholder="admin@company.com" value="${c.adminEmail}"></div>
+  <div class="fg"><label>人資窗口（人員增補申請）</label><input type="email" id="s_hr" placeholder="hr@company.com" value="${c.hrEmail}"></div>
+</div>
+<button class="btn-full" onclick="saveSettings()">儲存設定</button>`
+}
+
+async function saveSettings(){
+  const cfg={
+    cooName:document.getElementById('s_coo').value.trim()||'Kim',
+    ceoName:document.getElementById('s_ceo').value.trim()||'李琳媛',
+    adminEmail:document.getElementById('s_admin').value.trim(),
+    hrEmail:document.getElementById('s_hr').value.trim()
+  };
+  S._cfg=cfg;await api.set('tdb_cfg',cfg);go(S.prev||'home')
+}
+
+// ── Email ────────────────────────────────────────────────────
+function genEmail(sub){
+  const d=sub.data,to=recip(sub.type);
+  const subject=`[TDB 行政通知] ${TYPES[sub.type]}  ${sub.id}`;
+  let body='';
+  if(sub.type==='SEAL')
+    body=`您好，\n\n以下用印申請已核准，請協助安排用印。\n\n申請單號：${sub.id}\n申請人：${d.applicant}\n文件名稱：${d.docName}\n用印類型：${d.sealType}\n份數：${d.copies} 份\n用途：${d.purpose}${d.dueDate?'\n需求日期：'+d.dueDate:''}${d.note?'\n備註：'+d.note:''}\n\n核准人：${sub.signedBy}\n時間：${fdt(sub.signedAt)}\n\n如有問題請回覆此信。`;
+  else if(sub.type==='BIZ')
+    body=`您好，\n\n以下公司營業資料申請已核准，請協助辦理。\n\n申請單號：${sub.id}\n申請人：${d.applicant}\n文件類型：${d.docType}\n份數：${d.copies} 份\n收件方式：${d.delivery}\n用途：${d.purpose}${d.dueDate?'\n需求日期：'+d.dueDate:''}${d.note?'\n備註：'+d.note:''}\n\n核准人：${sub.signedBy}\n時間：${fdt(sub.signedAt)}\n\n如有問題請回覆此信。`;
+  else if(sub.type==='HR')
+    body=`您好，\n\n以下人員增補申請已核准，請協助啟動招募流程。\n\n申請單號：${sub.id}\n申請人：${d.applicant}\n部門：${d.dept}\n職位：${d.position}\n招募人數：${d.headcount} 人${d.startDate?'\n期望到職日：'+d.startDate:''}${d.salary?'\n月薪預算：TWD '+d.salary:''}\n\n職務說明：\n${d.jobDesc}${d.requirements?'\n\n學經歷要求：\n'+d.requirements:''}${d.note?'\n\n備註：'+d.note:''}\n\n核准人：${sub.signedBy}\n時間：${fdt(sub.signedAt)}\n\n如有問題請回覆此信。`;
+  return{to,subject,body}
+}
+
+function mailto(em){
+  return`mailto:${encodeURIComponent(em.to)}?subject=${encodeURIComponent(em.subject)}&body=${encodeURIComponent(em.body)}`
+}
+
+// ── 啟動 ─────────────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>
