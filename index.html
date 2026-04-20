@@ -76,7 +76,8 @@ body{font-family:"PingFang TC","Microsoft JhengHei",sans-serif;font-size:14px;co
 
 <script>
 // ── API 設定 ──────────────────────────────────────────────
-const API_URL = 'https://script.google.com/macros/s/AKfycbyYK4O_wG4k7HdMArYijIhqMc1oQTLotvCosFwYY2pnlDU2X9DEqNB7XhFszkYhUn-N/exec'; 
+const API_URL = '';  // ← 把 Apps Script 部署網址貼在引號內
+
 const api = {
   async get(key) {
     if (!API_URL) { try{const v=localStorage.getItem(key);return v?JSON.parse(v):null}catch{return null} }
@@ -90,6 +91,10 @@ const api = {
     try {
       await fetch(API_URL,{method:'POST',body:JSON.stringify({action:'set',key,value}),redirect:'follow'});
     } catch(e){console.error('API set',e);}
+  },
+  notify(action,data) {
+    if (!API_URL) return;
+    fetch(API_URL,{method:'POST',body:JSON.stringify({action,...data}),redirect:'follow'}).catch(e=>console.error('notify',e));
   }
 };
 
@@ -246,6 +251,8 @@ async function submitForm(){
   const sub={id,type:S.nType,status:'pending',applicant:S.nData.applicant,signer:sigFor(S.nType,S.nData.applicant,S.nData.ceoAway),submittedAt:new Date().toISOString(),data:{...S.nData}};
   S._subs.push(sub);
   await Promise.all([api.set('tdb_subs',S._subs),api.set('tdb_cnt',S._cnt)]);
+  // 通知簽核人
+  api.notify('notifySign',{sub});
   go('done',{doneId:id})
 }
 
@@ -319,20 +326,17 @@ function reviewDetail(){
 </div>
 ${sub.status==='rejected'?`<div class="ae">退件原因：${sub.rejectReason}</div>`:''}
 ${canSign?`<div class="divl"></div><div class="btns"><button onclick="go('reviewReject')">退件</button><button onclick="approveIt()">核准</button></div>`:''}
-${em?`<div class="divl"></div><div class="slbl">通知執行人員</div>
-<div class="eb">
-  <div class="eb-head">收件：${em.to}</div>
-  <div class="eb-head">主旨：${em.subject}</div>
-  <div class="eb-body">${em.body.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</div>
-</div>
-<a href="${mailto(em)}" class="btn-outline" style="margin-top:10px">開啟 Email 草稿</a>
-`:''}`
+${sub.status==='approved'?`<div class="divl"></div><div class="ai">已自動寄出通知信給執行人員。</div>`:''}
+`
 }
 
 async function approveIt(){
   const idx=S._subs.findIndex(s=>s.id===S.rId);if(idx<0)return;
   S._subs[idx]={...S._subs[idx],status:'approved',signedBy:S.rSigner,signedAt:new Date().toISOString()};
-  await api.set('tdb_subs',S._subs);render()
+  await api.set('tdb_subs',S._subs);
+  // 通知執行人員
+  api.notify('notifyExec',{sub:S._subs[idx],cfg:S._cfg});
+  render()
 }
 
 function reviewReject(){
